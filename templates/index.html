@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Deepfake Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="workspace">
+        <div class="panel">
+          <header>
+            <p class="eyebrow">Image and video scan</p>
+            <h1>Deepfake Detector</h1>
+          </header>
+
+          <form method="post" enctype="multipart/form-data" class="upload-form">
+            <label class="dropzone">
+              <input type="file" name="media" accept="image/*,video/*" required>
+              <span class="drop-title">Upload an image or video</span>
+              <span class="drop-copy">JPG, PNG, WEBP, MP4, AVI, MOV, MKV, WMV</span>
+            </label>
+            <button type="submit">Analyze File</button>
+          </form>
+        </div>
+
+        <aside class="result-panel">
+          {% if error %}
+            <div class="status error">{{ error }}</div>
+          {% elif result %}
+            <div class="result {{ 'generated' if result.label == 'AI GENERATED' else 'real' }}">
+              <span class="label">Prediction</span>
+              <strong>{{ result.label }}</strong>
+            </div>
+            <dl class="metrics">
+              <div>
+                <dt>Confidence</dt>
+                <dd>{{ "%.2f"|format(result.confidence * 100) }}%</dd>
+              </div>
+              <div>
+                <dt>AI probability</dt>
+                <dd>{{ "%.2f"|format(result.ai_probability * 100) }}%</dd>
+              </div>
+              <div>
+                <dt>Model accuracy</dt>
+                <dd>{{ "%.2f"|format(result.validation_accuracy * 100) }}%</dd>
+              </div>
+              <div>
+                <dt>Input type</dt>
+                <dd>{{ result.media_type }}</dd>
+              </div>
+              {% if result.frames_analyzed %}
+                <div>
+                  <dt>Frames analyzed</dt>
+                  <dd>{{ result.frames_analyzed }}</dd>
+                </div>
+              {% endif %}
+            </dl>
+          {% else %}
+            <div class="empty">
+              <span>Waiting for a file</span>
+              <p>Your result will appear here after upload.</p>
+            </div>
+          {% endif %}
+        </aside>
+      </section>
+    </main>
+  </body>
+</html>
